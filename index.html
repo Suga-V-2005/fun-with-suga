@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fun with Suga - Multiplayer Drawing Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- FLOATING BACKGROUND SHAPES FOR DECORATION -->
+    <div class="floating-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+        <div class="shape shape-5"></div>
+    </div>
+
+    <!-- LANDING PAGE (Home Screen) -->
+    <div id="landingPage" class="page active">
+        <div class="landing-container">
+            <!-- LOGO AND TITLE -->
+            <div class="logo-section">
+                <h1 class="game-title">Fun with Suga</h1>
+                <p class="tagline">Draw, Guess & Play Together!</p>
+            </div>
+
+            <!-- HERO SECTION WITH ANIMATION -->
+            <div class="hero-content">
+                <div class="hero-emoji">🎨</div>
+                <p class="hero-text">Invite your friends, draw something amazing, and guess what they're drawing!</p>
+            </div>
+
+            <!-- USERNAME INPUT -->
+            <div class="username-section">
+                <input 
+                    type="text" 
+                    id="usernameInput" 
+                    class="input-field" 
+                    placeholder="Enter your awesome name"
+                    maxlength="15"
+                >
+                <span class="char-count"><span id="charCount">0</span>/15</span>
+            </div>
+
+            <!-- MAIN ACTION BUTTON -->
+            <div class="button-group">
+                <button type="button" id="enterRoomBtn" class="btn btn-primary" onclick="enterRoom()">
+                    <span class="btn-icon">🚪</span>
+                    Enter Private Room
+                </button>
+            </div>
+
+            <!-- PRIVATE ROOM INFO -->
+            <div class="info-section">
+                <p class="info-text">Private Room: LOVE</p>
+                <p class="info-text">Only Suga’s friends can join 💖</p>
+                <p class="info-text">🎮 Up to 5 players per room | 🔥 Real-time multiplayer | 🎉 Free to play</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME PAGE (Main Gameplay) -->
+    <div id="gamePage" class="page">
+        <div class="game-container">
+            <!-- TOP BAR WITH INFO -->
+            <div class="top-bar">
+                <div class="room-info">
+                    <span class="room-label">Private Room:</span>
+                    <span id="displayRoomCode" class="room-code">LOVE</span>
+                </div>
+                <div class="timer-display">
+                    ⏱️ <span id="timerCount">60</span>s
+                </div>
+                <div class="current-player">
+                    🎨 <span id="drawingPlayer">Waiting...</span> is drawing
+                </div>
+            </div>
+
+            <!-- MAIN GAME CONTENT AREA -->
+            <div class="game-content">
+                <!-- CANVAS SECTION (Left Side) -->
+                <div class="canvas-section">
+                    <div class="canvas-wrapper">
+                        <!-- CANVAS FOR DRAWING -->
+                        <canvas 
+                            id="drawingCanvas" 
+                            width="800" 
+                            height="600"
+                            class="game-canvas"
+                        ></canvas>
+                        <!-- DRAWING STATUS INDICATOR -->
+                        <div id="drawingStatus" class="drawing-status">Drawing...</div>
+                    </div>
+
+                    <!-- DRAWING TOOLS (Shown only when current player is drawing) -->
+                    <div id="toolsSection" class="tools-section">
+                        <div class="tool-group">
+                            <!-- COLOR PICKER -->
+                            <div class="tool">
+                                <label for="colorPicker" class="tool-label">🎨 Color:</label>
+                                <input 
+                                    type="color" 
+                                    id="colorPicker" 
+                                    value="#FF00FF"
+                                    onchange="changeDrawColor(this.value)"
+                                >
+                            </div>
+
+                            <!-- BRUSH SIZE SLIDER -->
+                            <div class="tool">
+                                <label for="brushSize" class="tool-label">🖌️ Size:</label>
+                                <input 
+                                    type="range" 
+                                    id="brushSize" 
+                                    min="1" 
+                                    max="50" 
+                                    value="5"
+                                    class="slider"
+                                >
+                                <span id="sizeDisplay">5</span>px
+                            </div>
+
+                            <!-- BRUSH TOOL -->
+                            <button class="tool-btn active" id="brushBtn" onclick="selectTool('brush')">
+                                🖌️ Brush
+                            </button>
+
+                            <!-- ERASER TOOL -->
+                            <button class="tool-btn" id="eraserBtn" onclick="selectTool('eraser')">
+                                🧹 Eraser
+                            </button>
+
+                            <!-- CLEAR CANVAS -->
+                            <button class="tool-btn danger" onclick="clearCanvas()">
+                                🗑️ Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT SIDE PANEL (Chat + Players + Scoreboard) -->
+                <div class="right-panel">
+                    <!-- CHAT SECTION -->
+                    <div class="chat-container">
+                        <h3 class="chat-title">💬 Chat</h3>
+                        <div id="chatMessages" class="messages-list"></div>
+                        <div class="chat-input-area">
+                            <input 
+                                type="text" 
+                                id="guessInput" 
+                                class="chat-input" 
+                                placeholder="Guess or type..."
+                                onkeypress="handleChatKeypress(event)"
+                            >
+                            <button class="send-btn" onclick="sendGuess()">Send</button>
+                        </div>
+                    </div>
+
+                    <!-- SCOREBOARD SECTION -->
+                    <div class="scoreboard-container">
+                        <h3 class="score-title">🏆 Scores</h3>
+                        <div id="scoreboardList" class="scoreboard-list"></div>
+                    </div>
+
+                    <!-- PLAYERS SECTION -->
+                    <div class="players-container">
+                        <h3 class="players-title">👥 Players</h3>
+                        <div id="gamePlayersList" class="game-players-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ROUND RESULT MODAL (Shown when round ends) -->
+    <div id="roundResultModal" class="modal-overlay">
+        <div class="result-modal-card">
+            <h2 id="resultTitle" class="result-title">Correct Guess! 🎉</h2>
+            <div id="resultContent" class="result-content"></div>
+            <button class="btn btn-primary" onclick="closeRoundResult()">Next Round</button>
+        </div>
+    </div>
+
+    <!-- WINNER MODAL (Shown at end of game) -->
+    <div id="winnerModal" class="modal-overlay">
+        <div class="winner-modal-card">
+            <h2 class="winner-title">🎉 Game Over! 🎉</h2>
+            <div id="winnerContent" class="winner-content"></div>
+            <button class="btn btn-primary" onclick="backToLanding()">Play Again</button>
+        </div>
+    </div>
+
+    <!-- CONFETTI ANIMATION CONTAINER -->
+    <div id="confetti" class="confetti-container"></div>
+
+    <!-- LOADING SCREEN -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- ERROR MESSAGE -->
+    <div id="errorMessage" class="error-message"></div>
+
+    <!-- FIREBASE SDK (Compat Build for existing firebase namespace) -->
+    <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-database-compat.js"></script>
+
+    <!-- FIREBASE CONFIG -->
+    <script src="firebase-config.js"></script>
+
+    <!-- MAIN GAME SCRIPT -->
+    <script src="script.js"></script>
+</body>
+</html>
